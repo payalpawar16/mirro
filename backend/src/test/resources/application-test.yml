@@ -1,0 +1,10 @@
+# Used by automated tests only (profile "test"): in-memory H2 database, no Neon needed.
+spring:
+  datasource:
+    url: jdbc:h2:mem:mirro;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+
+mirro:
+  jwt:
+    secret: test-secret-test-secret-test-secret-1234

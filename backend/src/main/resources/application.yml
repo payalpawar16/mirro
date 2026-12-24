@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  autoconfigure:
+    # We use JWT, so Spring's default "generated password" user is not wanted.
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks that entities match it.
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+mirro:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl-hours: 24
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  eval:
+    enabled: ${EVAL_ENABLED:false}
