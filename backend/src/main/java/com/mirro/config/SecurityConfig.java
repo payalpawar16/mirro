@@ -2,6 +2,7 @@ package com.mirro.config;
 
 import com.mirro.auth.JwtAuthFilter;
 import com.mirro.auth.JwtService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,6 +32,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
+                                                   @Qualifier("corsConfigurationSource")
                                                    CorsConfigurationSource cors) throws Exception {
         http
                 .csrf(csrf -> csrf.disable()) // not needed: we use Authorization headers, not cookies
