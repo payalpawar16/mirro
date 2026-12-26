@@ -62,6 +62,28 @@ React + TypeScript + Vite. React Konva draws the canvas. Zustand holds only the 
 - The UI hides editing tools for COMMENTER and VIEWER, but that is only a convenience: the sync server refuses their edits.
 - Connectors store `fromId` and `toId`; their end points are calculated from the shapes, so moving a shape moves the arrow. Deleting a shape also deletes its connectors.
 
+## Version history, comments and AI (Module 5)
+
+All three live in the sync service because they read or change the live Yjs document. The browser calls
+them with the same JWT as the WebSocket; each route checks the role in the database (404 if the user cannot
+see the board, 403 if the role is too weak).
+
+- **Versions.** A version is a row in `board_versions` pointing at a row in `board_snapshots` (the whole document).
+  Compaction never deletes a snapshot a version points at. A CRDT cannot rewind, so *restore* loads the saved
+  snapshot into a temporary document and then edits the live board until it matches: objects removed, added back,
+  fields changed. Everyone sees it as a normal edit. A safety version ("Before restoring ...") is saved first.
+- **Comments.** Rows in `comments`; `@Name` matches board members (longest name first); mentions and replies
+  create `notifications` rows. The browser refreshes by polling (6 s comments, 20 s bell), not by push.
+- **AI.** A request inserts a row in `ai_jobs` and returns 202 at once. A worker loop inside the sync process
+  claims jobs with `FOR UPDATE SKIP LOCKED`, calls the model (Gemini or any OpenAI-compatible API), validates the
+  JSON strictly (unknown ids, duplicates, sizes), and applies the result in ONE Yjs transaction through the board
+  gateway. What it created and moved is stored with the job, so any editor can undo it (a new edit that syncs to
+  everyone). Board text is sent to the model inside `<board_data>` tags and the system prompt says to treat it as data.
+  Jobs stuck RUNNING after a crash are re-queued (max 3 tries). **Deviation:** the brief suggests a separate worker
+  service; I run it in the same process to fit the free tier and the deadline. The code is isolated in `src/ai/`.
+- **Limits, honestly:** object text is one string per object (last writer wins), the AI is checked against a
+  fake provider in tests, and polling means comments can take a few seconds to appear.
+
 ## To be written
 
 Authentication details, AI flow and undo, version restore, database schema overview, failure recovery.

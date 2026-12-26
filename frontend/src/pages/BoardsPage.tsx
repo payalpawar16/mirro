@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import type { BoardDto, WorkspaceDto } from "../types";
+import { Bell } from "../board/Panels";
 import { Icon, Logo } from "../board/Icons";
 
 const GRADIENTS = [
@@ -61,6 +62,7 @@ export function BoardsPage() {
         <span className="brand-sm"><Logo size={28} /> MIRRO</span>
         <span className="spacer" />
         <span className="user-chip"><i>{user.displayName.slice(0, 1).toUpperCase()}</i>{user.displayName}</span>
+        <Bell />
         <button onClick={logout}><Icon name="logout" size={16} /> Log out</button>
       </header>
       <main className="content">

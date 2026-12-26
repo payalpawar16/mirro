@@ -73,3 +73,15 @@ Only things that are built and tested are listed. Add rows as new modules are fi
 - Offline: edits go into IndexedDB and are sent when the connection returns. I tested it by stopping the sync server, editing, reloading, restarting.
 - Connectors are stored as ids, so they follow their shapes; the end point is computed on the shape's outline.
 - Bug story: connectors were drawn on top of shapes and started at the centre, so clicking a shape's middle grabbed the arrow and panned the canvas. Found by a browser test that dragged a shape; fixed by drawing connectors underneath and ending them at the outline.
+
+## Module 5: history, comments, AI (what to be ready to explain)
+
+| They may ask | You answer | Open |
+|---|---|---|
+| How does restore work if a CRDT cannot go back? | It does not go back. It loads the saved snapshot into a temporary doc and edits the live board until it matches, as a new edit everybody receives. A safety version is saved first. | `sync-server/src/versions.ts` |
+| Why can compaction not delete old snapshots? | A saved version points at one; the delete skips snapshots referenced by `board_versions`. | `persistence.ts` (`compactNow`) |
+| How does AI stay async and safe? | Request writes an `ai_jobs` row and returns 202. A worker claims rows with SKIP LOCKED, calls the model, validates the JSON strictly, applies ONE transaction, stores an undo batch. Board text is sent as data inside tags. | `sync-server/src/ai/` |
+| How is AI undone for everyone? | The job stores created ids and old positions; undo is another edit that deletes/restores them, so it syncs. | `ai/actions.ts` (`undoBatch`) |
+| What if the model returns garbage? | The job fails with a readable message and the board is untouched (tested). | `features.test.ts` |
+| Where do roles apply to these routes? | `requireRole` in `http.ts`, same database rule as the WebSocket and Spring. | `http.ts`, `boardApi.ts` |
+| Why is this in the sync service and not in Spring? | These calls change the live document, which only the sync service holds; keeping them there avoids a second path that could diverge. | `ARCHITECTURE.md` |

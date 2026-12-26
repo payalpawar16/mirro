@@ -28,6 +28,8 @@ export interface BoardSessionState {
   unsynced: number;
   scope: "read-write" | "readonly" | null;
   denied: boolean;
+  /** milliseconds from opening the board until the server confirmed the first sync (measured, not estimated) */
+  loadMs: number | null;
 }
 
 /**
@@ -48,11 +50,14 @@ export function useBoardSession(boardId: string, token: string, user: { id: stri
     unsynced: 0,
     scope: null,
     denied: false,
+    loadMs: null,
   });
   const patch = useRef((p: Partial<BoardSessionState>) => setState((s) => ({ ...s, ...p })));
 
   useEffect(() => {
     const update = patch.current;
+    const startedAt = performance.now();
+    let firstSync = true;
     const doc = new Y.Doc();
     const local = new IndexeddbPersistence(`mirro-board-${boardId}`, doc);
     const provider = new HocuspocusProvider({
@@ -61,7 +66,12 @@ export function useBoardSession(boardId: string, token: string, user: { id: stri
       document: doc,
       token,
       onStatus: ({ status }) => update({ status: status as BoardSessionState["status"] }),
-      onSynced: () => update({ synced: true }),
+      onSynced: () => {
+        if (firstSync) {
+          firstSync = false;
+          update({ synced: true, loadMs: Math.round(performance.now() - startedAt) });
+        } else update({ synced: true });
+      },
       onAuthenticated: ({ scope }) => update({ scope }),
       onAuthenticationFailed: () => update({ denied: true }),
       onUnsyncedChanges: ({ number }) => update({ unsynced: number }),

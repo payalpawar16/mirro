@@ -7,6 +7,7 @@ import { COLORS, removeObject, updateObject, type BoardObject } from "../board/m
 import { useBoardSession } from "../board/useBoardSession";
 import { ShareDialog } from "../board/ShareDialog";
 import { Icon, Logo } from "../board/Icons";
+import { AiPanel, Bell, CommentsPanel, HistoryPanel } from "../board/Panels";
 
 export function BoardPage({ boardId }: { boardId: string }) {
   const [board, setBoard] = useState<BoardDto | null>(null);
@@ -44,12 +45,14 @@ function BoardView({ board }: { board: BoardDto }) {
   const token = useAuth((s) => s.token)!;
   const user = useAuth((s) => s.user)!;
   const state = useBoardSession(board.id, token, user);
-  const { session, objects, peers, status, synced, unsynced, scope, denied } = state;
+  const { session, objects, peers, status, synced, unsynced, scope, denied, loadMs } = state;
 
   const [tool, setTool] = useState<Tool>("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, scale: 1 });
   const [showShare, setShowShare] = useState(false);
+  const [panel, setPanel] = useState<null | "history" | "ai" | "comments">(null);
+  const togglePanel = (p: "history" | "ai" | "comments") => setPanel((cur) => (cur === p ? null : p));
   const holder = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
 
@@ -149,6 +152,10 @@ function BoardView({ board }: { board: BoardDto }) {
             <button onClick={() => session.undo.redo()} title="Redo (Ctrl+Shift+Z)"><Icon name="redo" size={16} /> Redo</button>
           </>
         )}
+        <button className={panel === "history" ? "active-btn" : ""} onClick={() => togglePanel("history")} data-testid="open-history"><Icon name="history" size={16} /> History</button>
+        <button className={panel === "ai" ? "active-btn" : ""} onClick={() => togglePanel("ai")} data-testid="open-ai"><Icon name="ai" size={16} /> AI</button>
+        <button className={panel === "comments" ? "active-btn" : ""} onClick={() => togglePanel("comments")} data-testid="open-comments"><Icon name="comment" size={16} /> Comments</button>
+        <Bell />
         {board.role === "OWNER" && <button className="primary" onClick={() => setShowShare(true)}><Icon name="share" size={16} /> Share</button>}
       </header>
 
@@ -219,8 +226,19 @@ function BoardView({ board }: { board: BoardDto }) {
             <button onClick={() => zoomBy(1.25)} aria-label="Zoom in"><Icon name="plus" size={16} /></button>
             <button onClick={fit} title="Fit everything on screen"><Icon name="fit" size={16} /> Fit</button>
           </div>
-          <div className="count" data-testid="object-count">{objects.length} objects</div>
+          <div className="count"><span data-testid="object-count">{objects.length} objects</span>{loadMs !== null && <span data-testid="load-ms"> · loaded in {loadMs} ms</span>}</div>
         </div>
+        {panel === "history" && <HistoryPanel boardId={board.id} canEdit={canEdit(board.role)} onClose={() => setPanel(null)} />}
+        {panel === "ai" && <AiPanel boardId={board.id} canEdit={canEdit(board.role)} onClose={() => setPanel(null)} />}
+        {panel === "comments" && (
+          <CommentsPanel
+            boardId={board.id}
+            objectId={selected ? selected.id : "board"}
+            objectLabel={selected ? `${selected.type}${selected.text ? `: ${selected.text.slice(0, 40)}` : ""}` : "the whole board (select a shape to comment on it)"}
+            role={board.role}
+            onClose={() => setPanel(null)}
+          />
+        )}
       </div>
       {showShare && <ShareDialog boardId={board.id} onClose={() => setShowShare(false)} />}
     </div>

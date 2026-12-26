@@ -21,7 +21,8 @@ API (`mirro-api`): `DB_URL` (jdbc:postgresql://... ?sslmode=require), `DB_USER`,
 public https URL).
 
 Sync server (`mirro-sync`): `DATABASE_URL` (postgresql://... ?sslmode=require), `JWT_SECRET` (same as the API),
-`INTERNAL_API_SECRET` (same as the API).
+`INTERNAL_API_SECRET` (same as the API), `CORS_ORIGINS` (the website URL, no trailing slash), `EVAL_ENABLED=true`,
+`LLM_PROVIDER=gemini`, `LLM_API_KEY` (secret!), `LLM_MODEL` (exact name from AI Studio).
 
 Website (`mirro-web`): `VITE_API_URL` (API URL), `VITE_SYNC_URL` (sync URL starting with `wss://`).
 These are public by design and contain no secrets.

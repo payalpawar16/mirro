@@ -48,6 +48,14 @@ Enabled only when `EVAL_ENABLED=true`:
 - With the flag off (the default) all four answer 404.
 - The API and the sync server must share the same `INTERNAL_API_SECRET`, and `SYNC_INTERNAL_URL` must point at the sync server.
 
+## Board features served by the sync service
+
+Version history and restore, comments with mentions and notifications, and the AI features are plain HTTP routes
+on the sync service (same JWT, same role rules as everywhere else). They change the live shared document, so they
+live next to it. They are listed in `sync-server/src/boardApi.ts`.
+Setup: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` in `.env` (see `.env.example`). Without a key the AI buttons
+show a clear "not configured" error. `CORS_ORIGINS` must contain the website address.
+
 ## Documentation
 
 - ARCHITECTURE.md: design and trade-offs

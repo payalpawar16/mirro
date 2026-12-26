@@ -21,17 +21,17 @@ A status changes only after the feature has been run and checked.
 | M3.4 | Reconnect, offline edits merge | | TESTED once in Chrome (server stopped, edit made, page reloaded, server back: edit synced to the other user) |
 | M4.1 | Incremental updates + snapshots in Postgres | 12 | TESTED (sync-server tests, real Postgres) |
 | M4.2 | Snapshot compaction | | TESTED (sync-server tests: updates merged into a snapshot, old rows deleted, nothing lost) |
-| M4.3 | Version history and restore | | NOT STARTED |
-| M4.4 | 2,000 objects load < 2 s (measured) | 8 | NOT STARTED |
-| M5 | Comments, mentions, notifications | 5 | NOT STARTED |
-| M6.1 | AI clustering | 20 | NOT STARTED |
-| M6.2 | AI text-to-diagram | | NOT STARTED |
-| M6.3 | AI summary and action items | | NOT STARTED |
-| M6.4 | Async jobs, progress, validation, undoable for everyone | | NOT STARTED |
-| E1 | POST /api/eval/session | | IN PROGRESS (written, API tests added; run `mvn test` to confirm) |
-| E2 | GET /api/boards/{id}/objects | | IN PROGRESS (written, API tests added; run `mvn test` to confirm) |
-| E3 | POST /api/boards/{id}/objects | | IN PROGRESS (written, API tests added; run `mvn test` to confirm) |
-| E4 | PATCH /api/boards/{id}/objects/{id} | | IN PROGRESS (written, API tests added; run `mvn test` to confirm) |
+| M4.3 | Version history and restore | | TESTED (6 automated tests + browser test: save, list, restore as a new edit seen live by others, auto safety version, survives compaction) |
+| M4.4 | 2,000 objects load < 2 s (measured) | 8 | TESTED locally: 2,000 objects reached a new client in ~180 ms (server test) and ~315 ms in Chrome, both on localhost. Live-site number still to be measured by the load-ms label |
+| M5 | Comments, mentions, notifications | 5 | TESTED (automated + browser: comments per object, replies, @mentions, notification bell, viewers read-only). Notifications refresh by polling, not live push |
+| M6.1 | AI clustering | 20 | TESTED with a FAKE provider (automated + browser). Real Gemini call not yet verified from my key |
+| M6.2 | AI text-to-diagram | | TESTED with a FAKE provider (automated + browser). Real Gemini call not yet verified |
+| M6.3 | AI summary and action items | | TESTED with a FAKE provider (automated + browser). Real Gemini call not yet verified |
+| M6.4 | Async jobs, progress, validation, undoable for everyone | | TESTED (async job table, progress, strict JSON validation, retries, undo for everyone, failure leaves board untouched) |
+| E1 | POST /api/eval/session | | TESTED (8 automated tests with a fake sync server pass on my PC; manual call returned a board id). Object calls against the real sync server: to confirm |
+| E2 | GET /api/boards/{id}/objects | | TESTED (8 automated tests with a fake sync server pass on my PC; manual call returned a board id). Object calls against the real sync server: to confirm |
+| E3 | POST /api/boards/{id}/objects | | TESTED (8 automated tests with a fake sync server pass on my PC; manual call returned a board id). Object calls against the real sync server: to confirm |
+| E4 | PATCH /api/boards/{id}/objects/{id} | | TESTED (8 automated tests with a fake sync server pass on my PC; manual call returned a board id). Object calls against the real sync server: to confirm |
 | ENG | Automated tests, deployment, docs | 10 | NOT STARTED |
 | G1 | Export PNG/SVG/PDF, templates (good to have) | | NOT STARTED |
 | B | Bonus features | up to 30 | NOT STARTED |

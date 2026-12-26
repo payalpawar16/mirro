@@ -71,6 +71,50 @@ export class Persistence {
     });
   }
 
+  /**
+   * Saves the current state of the board as a named restore point's snapshot and returns its id.
+   * It runs in the same queue as appends, so every change stored before this call is included.
+   * The row also works as an ordinary snapshot: loading = newest snapshot + updates after it.
+   */
+  snapshotNow(boardId: string): Promise<string> {
+    return this.enqueue(boardId, async () => {
+      const client = await this.pool.connect();
+      try {
+        await client.query("BEGIN");
+        const max = await client.query("SELECT MAX(id) AS id FROM board_updates WHERE board_id = $1", [boardId]);
+        const prev = await client.query(
+          "SELECT covers_update_id FROM board_snapshots WHERE board_id = $1 ORDER BY id DESC LIMIT 1",
+          [boardId],
+        );
+        const covers = (max.rows[0]?.id as string | null) ?? (prev.rows[0]?.covers_update_id as string | undefined) ?? "0";
+        const { doc } = await this.readDoc(client, boardId, max.rows[0]?.id ?? null);
+        const inserted = await client.query(
+          "INSERT INTO board_snapshots (board_id, state, covers_update_id) VALUES ($1, $2, $3) RETURNING id",
+          [boardId, Buffer.from(Y.encodeStateAsUpdate(doc)), covers],
+        );
+        await client.query("COMMIT");
+        return String(inserted.rows[0].id);
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
+    });
+  }
+
+  /** Reads one stored snapshot into a standalone document (used to preview or restore a version). */
+  async loadSnapshot(boardId: string, snapshotId: string): Promise<Y.Doc | null> {
+    const result = await this.pool.query("SELECT state FROM board_snapshots WHERE id = $1 AND board_id = $2", [
+      snapshotId,
+      boardId,
+    ]);
+    if (!result.rows[0]) return null;
+    const doc = new Y.Doc();
+    Y.applyUpdate(doc, new Uint8Array(result.rows[0].state));
+    return doc;
+  }
+
   compact(boardId: string): Promise<void> {
     return this.enqueue(boardId, () => this.compactNow(boardId));
   }

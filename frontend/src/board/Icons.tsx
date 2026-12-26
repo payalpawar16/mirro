@@ -16,6 +16,11 @@ const PATHS: Record<string, React.ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />,
   logout: <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />,
   board: <path d="M4 5h16v14H4zM4 10h16M10 10v9" />,
+  history: <path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.4M3 4v4h4M12 7v5l3 2" />,
+  ai: <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />,
+  comment: <path d="M4 5h16v11H9l-5 4z" />,
+  bell: <path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
 };
 
 export function Icon({ name, size = 18 }: { name: keyof typeof PATHS | string; size?: number }) {

@@ -21,6 +21,9 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     internalSecret: INTERNAL_SECRET,
     compactEvery: 200,
     idleMs: 500,
+    corsOrigins: ["http://localhost:5173"],
+    evalEnabled: true,
+    llm: { provider: "gemini", apiKey: "", model: "", baseUrl: "" },
     ...overrides,
   };
 }
@@ -137,4 +140,14 @@ export async function api(base: string, boardId: string, method: string, path = 
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: response.status, json: (await response.json().catch(() => null)) as any };
+}
+
+/** Calls the browser-facing board API with a user's JWT. */
+export async function board(base: string, token: string | null, method: string, path: string, body?: unknown) {
+  const response = await fetch(`${base}${path}`, {
+    method,
+    headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: response.status, json: (await response.json().catch(() => null)) as any, headers: response.headers };
 }

@@ -5,18 +5,22 @@ import { roleOnBoard, verifyToken, atLeast } from "./auth.js";
 import { Persistence } from "./persistence.js";
 import { BoardGateway } from "./gateway.js";
 import { handleInternalRequest } from "./internalApi.js";
+import { handleBoardApi } from "./boardApi.js";
+import { AiService } from "./ai/jobs.js";
 
 export interface SyncServer {
   server: Server;
   persistence: Persistence;
   gateway: BoardGateway;
   port: number;
+  ai: AiService;
   close(): Promise<void>;
 }
 
 export function createSyncServer(config: Config, pool: pg.Pool): SyncServer {
   const persistence = new Persistence(pool, config.compactEvery);
   let gateway: BoardGateway;
+  let ai: AiService;
 
   const server = new Server({
     port: config.port,
@@ -55,10 +59,14 @@ export function createSyncServer(config: Config, pool: pg.Pool): SyncServer {
         internalSecret: config.internalSecret,
       });
       if (handled) throw null; // tells Hocuspocus we already answered
+      const answered = await handleBoardApi(request, response, { pool, persistence, gateway, ai, config });
+      if (answered) throw null;
     },
   });
 
   gateway = new BoardGateway(server.hocuspocus, config.idleMs);
+  ai = new AiService(pool, gateway, config.llm);
+  ai.start();
 
   return {
     server,
@@ -67,7 +75,9 @@ export function createSyncServer(config: Config, pool: pg.Pool): SyncServer {
       return gateway;
     },
     port: config.port,
+    ai,
     async close() {
+      ai.stop();
       await gateway.closeAll();
       await server.destroy();
     },

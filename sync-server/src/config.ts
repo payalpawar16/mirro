@@ -8,6 +8,12 @@ export interface Config {
   compactEvery: number;
   /** Close a cached internal connection to a board after this many ms without use. */
   idleMs: number;
+  /** Browser origins allowed to call the board HTTP API (history, AI, comments). */
+  corsOrigins: string[];
+  /** Same flag as the API's EVAL_ENABLED: also enables the 2,000-object seeding helper. */
+  evalEnabled: boolean;
+  /** AI provider settings. The key is optional: without it AI jobs fail with a clear message. */
+  llm: { provider: "gemini" | "openai"; apiKey: string; model: string; baseUrl: string };
 }
 
 function required(name: string): string {
@@ -28,5 +34,16 @@ export function loadConfig(): Config {
     internalSecret,
     compactEvery: Number(process.env.COMPACT_EVERY ?? 200),
     idleMs: Number(process.env.IDLE_MS ?? 30_000),
+    corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173")
+      .split(",")
+      .map((o) => o.trim().replace(/\/$/, ""))
+      .filter(Boolean),
+    evalEnabled: process.env.EVAL_ENABLED === "true",
+    llm: {
+      provider: process.env.LLM_PROVIDER === "openai" ? "openai" : "gemini",
+      apiKey: process.env.LLM_API_KEY ?? "",
+      model: process.env.LLM_MODEL ?? "",
+      baseUrl: process.env.LLM_BASE_URL ?? "",
+    },
   };
 }

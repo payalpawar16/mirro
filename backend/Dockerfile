@@ -10,7 +10,9 @@ RUN mvn -q -B -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
+COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN sed -i "s/\r$//" /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
 # The free plan has 512 MB of memory, so cap the Java heap.
-ENV JAVA_TOOL_OPTIONS="-Xmx300m -Xss512k"
+ENV JAVA_TOOL_OPTIONS="-Xmx300m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
+CMD ["sh", "/app/docker-entrypoint.sh"]
