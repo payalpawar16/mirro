@@ -16,7 +16,17 @@ Status: work in progress. See CHECKLIST.md for what is actually implemented and 
 Requirements: Java 21, Maven, Node 20+, Git, and a PostgreSQL database (Neon free plan, or local via Docker).
 
 1. Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
-2. Instructions for each service are added here as the module is finished.
+2. Run the three services in three terminals (on Windows PowerShell):
+
+```powershell
+cd backend;     .\run-local.ps1          # API on http://localhost:8080 (applies the database migration on first start)
+cd sync-server; .\run-local.ps1          # real-time sync on ws://localhost:1234
+cd frontend;    npm install; npm run dev  # web app on http://localhost:5173
+```
+
+3. Open http://localhost:5173, create an account, create a board. Open the same board in a second browser (or a private window with a second account and a share link) to see live editing.
+
+The AI worker is added in a later module.
 
 ## Live application
 
@@ -30,6 +40,13 @@ URL: (added after deployment)
 
 Enabled only when `EVAL_ENABLED=true`:
 `POST /api/eval/session`, `GET|POST /api/boards/{board_id}/objects`, `PATCH /api/boards/{board_id}/objects/{id}`.
+
+- `POST /api/eval/session` creates a fresh board with four throw-away users and returns
+  `{board_id, owner_token, editor_token, commenter_token, viewer_token}`.
+- The object calls need `Authorization: Bearer <token>`. They go through the sync server, so the edits are CRDT edits
+  and appear live in every open browser. Viewer and commenter tokens can read but not write (403).
+- With the flag off (the default) all four answer 404.
+- The API and the sync server must share the same `INTERNAL_API_SECRET`, and `SYNC_INTERNAL_URL` must point at the sync server.
 
 ## Documentation
 

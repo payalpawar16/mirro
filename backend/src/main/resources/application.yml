@@ -25,3 +25,7 @@ mirro:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   eval:
     enabled: ${EVAL_ENABLED:false}
+  sync:
+    # Private address and shared secret of the sync server (never exposed to browsers).
+    internal-url: ${SYNC_INTERNAL_URL:http://localhost:1234}
+    internal-secret: ${INTERNAL_API_SECRET:}
