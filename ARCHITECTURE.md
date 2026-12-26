@@ -86,4 +86,21 @@ see the board, 403 if the role is too weak).
 
 ## To be written
 
-Authentication details, AI flow and undo, version restore, database schema overview, failure recovery.
+## Authentication
+
+Spring Boot issues a signed JWT (HS384, 2 h) at register/login; passwords are BCrypt-hashed. The sync server verifies the same token with the same secret (it never sees passwords). Share links carry a role and add the visitor as a board member with that role.
+
+## Database schema overview
+
+users, workspaces, workspace_members, boards, board_members (Spring/Flyway); board_updates, board_snapshots, board_versions, comments, notifications, ai_jobs (sync service). Board objects live ONLY in the Yjs document, persisted as updates plus snapshots.
+
+## Failure recovery
+
+- Sync server restart: clients reconnect; Yjs merges their local state, nothing is lost.
+- Server crash mid-compaction: a snapshot is only used if written completely; updates remain until a snapshot covers them.
+- AI worker crash: jobs stuck in RUNNING are re-queued (max 3 tries).
+- Free-tier sleep: first request takes 30-60 s; an uptime pinger keeps the services warm.
+
+## Known limitations
+
+Single sync instance (no Redis); comments/notifications are polled, not pushed; object text is last-writer-wins; AI worker runs inside the sync process; Tailwind not used (plain CSS).

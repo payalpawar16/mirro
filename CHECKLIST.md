@@ -17,7 +17,7 @@ A status changes only after the feature has been run and checked.
 | M2.5 | Undo/redo per user | | TESTED for one user (Ctrl+Z undid my move); two-user isolation is by design, not yet tested |
 | M3.1 | Yjs doc + WebSocket sync | 20 | IN PROGRESS (server TESTED against real Postgres with real WebSocket clients; browser client not built yet) |
 | M3.2 | Live cursors and names | | IN PROGRESS (presence avatars tested; cursor drawing built, not yet checked by eye) |
-| M3.3 | 6-10 concurrent editors, no lost edits | | IN PROGRESS (server-side test with 6 simultaneous clients passes; not yet tested with real browsers) |
+| M3.3 | 6-10 concurrent editors, no lost edits | | TESTED (server test with 6 clients; plus a browser test with 6 separate Chrome sessions each adding 4 stickies at the same time: all 24 objects present in every browser and in the database; run on localhost, tests-browser/e2e-six-editors.mjs) |
 | M3.4 | Reconnect, offline edits merge | | TESTED once in Chrome (server stopped, edit made, page reloaded, server back: edit synced to the other user) |
 | M4.1 | Incremental updates + snapshots in Postgres | 12 | TESTED (sync-server tests, real Postgres) |
 | M4.2 | Snapshot compaction | | TESTED (sync-server tests: updates merged into a snapshot, old rows deleted, nothing lost) |

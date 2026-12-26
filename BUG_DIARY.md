@@ -18,3 +18,9 @@ The walkthrough asks "what broke and how did you fix it", so keep this honest an
 | 2026-12-26 | Test process never exited after the AI tests | The fake provider's keep-alive HTTP connections kept the event loop open | `closeAllConnections()` before closing the fake server | Test run exits cleanly |
 | 2026-12-26 | Render: sync server showed 502 hours after a successful deploy | The free instance had gone to sleep; the first request arrives while it wakes (up to ~1 minute) | Retry after a minute; an uptime pinger keeps it awake | `/health` returns ok after waking |
 | 2026-12-26 | Render API deploy failed three times with `'url' must start with "jdbc"` | The `DB_URL` value stored on the host was not a JDBC address (copy-paste slip) | Added `backend/docker-entrypoint.sh`: it trims quotes/spaces, accepts a `postgresql://` address and converts it, refuses to start with a clear message otherwise, and prints the database host (never the password) | Entrypoint tested with 6 inputs in a shell; deploy result in the next entry |
+
+## Render deploy: API failed with `'url' must start with "jdbc"`
+Symptom: mirro-api failed to start three times. Cause: DB_URL on Render held a value that was not a JDBC URL. Fix: set it to `jdbc:postgresql://<host>/neondb?sslmode=require` and added docker-entrypoint.sh that cleans quotes/spaces and converts postgresql:// URLs. Lesson: read the log's "Caused by" line first.
+
+## Render sync service showed "Bad Gateway"
+Cause: free service was asleep. Fix: wait ~60 s; added uptime pinger.
