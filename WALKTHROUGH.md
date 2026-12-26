@@ -85,3 +85,17 @@ Only things that are built and tested are listed. Add rows as new modules are fi
 | What if the model returns garbage? | The job fails with a readable message and the board is untouched (tested). | `features.test.ts` |
 | Where do roles apply to these routes? | `requireRole` in `http.ts`, same database rule as the WebSocket and Spring. | `http.ts`, `boardApi.ts` |
 | Why is this in the sync service and not in Spring? | These calls change the live document, which only the sync service holds; keeping them there avoids a second path that could diverge. | `ARCHITECTURE.md` |
+
+
+## Modules 4-6: versions, comments, AI (served by the sync service)
+- Why the sync service: these features change the live CRDT document, and the Java API cannot edit it. They use the same Bearer JWT and the same role rule (shared SQL in roleOnBoard).
+- Version restore: a CRDT cannot be rewound. Restore loads the saved snapshot into a temporary doc and edits the live board to match, as a new edit everyone sees. A safety version "Before restoring..." is saved first.
+- Comments: @Name matches board members; mentions and replies create notifications; the browser polls (comments 6 s, bell 20 s).
+- AI: the request returns 202 with a job id; the job runs from the ai_jobs table (QUEUED, RUNNING, DONE, FAILED), claimed with FOR UPDATE SKIP LOCKED. Board text is wrapped in <board_data> tags with an instruction to treat it as data (prompt-injection defence). Output is validated strictly (unknown ids, sizes) and applied in ONE Yjs transaction. The undo batch (created ids, old values) is stored in result_json; undo is a new edit, so it syncs to everyone.
+- Likely questions: How does an AI edit stay undoable for everyone? What if the model returns garbage? What stops a viewer running AI (EDITOR+ only)? Why in-process, and what would you change at scale (separate worker, Redis)?
+
+## Deployment and what broke (tell these stories)
+- Render API failed three times with 'url must start with jdbc': DB_URL was wrong. I read the "Caused by" line, fixed the value and added docker-entrypoint.sh that cleans and converts it.
+- Sync server showed Bad Gateway: free service was asleep; added UptimeRobot.
+- API returned 502 for a while on free 512 MB RAM; restart fixed it; JVM memory is limited in the Dockerfile.
+- Eval endpoint returned 404 live: EVAL_ENABLED was not set; setting it on both services fixed it.
