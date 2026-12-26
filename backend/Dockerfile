@@ -1,0 +1,16 @@
+# Stage 1: build the jar (tests are run on my PC and in CI, not during the host's build)
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY src ./src
+RUN mvn -q -B -DskipTests package
+
+# Stage 2: small runtime image
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+# The free plan has 512 MB of memory, so cap the Java heap.
+ENV JAVA_TOOL_OPTIONS="-Xmx300m -Xss512k"
+EXPOSE 8080
+CMD ["java", "-jar", "app.jar"]
